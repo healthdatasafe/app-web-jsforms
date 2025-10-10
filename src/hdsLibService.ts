@@ -1,7 +1,7 @@
 import { initHDSModel, type HDSModel } from '@hds/lib-js';
 import HDSItemDef from '@hds/lib-js/types/HDSModel/HDSItemDef';
 
-import { jsonFormForItemDef } from '../hds-lib-jsonforms/src/index.js';
+import { jsonFormForItemDef } from '../src-futureLib/index.js';
 
 let model: HDSModel | null = null;
 
@@ -27,9 +27,8 @@ export function getSchema(itemKey: string): ResultSchema {
   if (model == null) throw new Error('Call getItems() first to initialize model');
   const itemDef = model.itemsDefs.forKey(itemKey);
   if (itemDef == null) throw new Error(`Cannot find item with key: "${itemKey}"`);
-  const schema = jsonFormForItemDef(itemDef);
-  console.log('#Schema', schema);
-  return {schema, uiSchema: {}, itemDef};
+  const jsonForm = jsonFormForItemDef(itemDef);
+  return {schema: jsonForm.schema, eventDataForFormData: jsonForm.eventDataForFormData, uiSchema: {}, itemDef};
 }
 
 // type defs
@@ -55,5 +54,6 @@ export type ErrorResult = {
 export type ResultSchema = {
   schema: any,
   uiSchema: any,
-  itemDef: HDSItemDef
+  itemDef: HDSItemDef,
+  eventDataForFormData: (data: any) => any
 }

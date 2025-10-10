@@ -24,8 +24,10 @@ export default function App() {
   const [itemKey, setItemKey] = useState('');
   const [itemsList, setItemsList] = useState<Array<{key: string, label: string}>>([]);
 
-  const [data, setData] = useState<object>({});
-  const stringifiedData = useMemo(() => JSON.stringify(data, null, 2), [data]);
+  const [formData, setFormData] = useState<object>({});
+  const [eventData, setEventData] = useState<object>({});
+
+  const stringifiedData = useMemo(() => JSON.stringify(eventData, null, 2), [formData]);
 
   const [schemaDef, setSchemaDef] = useState<ResultSchema | null>(null);
   const [loading, setLoading] = useState(false);
@@ -34,10 +36,19 @@ export default function App() {
     setItemKey(event.target.value as string);
   };
 
+  const handleFromDataChange = (data: any, schemaDef: ResultSchema) => {
+    console.log('handleFromDataChange', data);
+    setFormData(data);
+    const futureEventData = schemaDef.eventDataForFormData(data);
+    setEventData(futureEventData);
+  };
+
   useEffect(() => {
     if (itemKey == null || itemKey.length == 0) return;
-    const data = getSchema(itemKey);
-    setSchemaDef(data);
+    const newSchemaDef = getSchema(itemKey);
+    setFormData({});
+    setEventData({});
+    setSchemaDef(newSchemaDef);
   }, [itemKey]);
 
   useEffect(() => {
@@ -49,6 +60,12 @@ export default function App() {
     }
     run();
   }, []);
+
+  // https://jsonforms.discourse.group/t/how-to-call-async-method-inside-the-middleware-and-update-the-status/2482
+  function middlewareDebug(state, action, defaultReducer) {
+    console.log('MMM', {state, action});
+    return defaultReducer(state, action);
+  }
 
   return (
     <div className="container">
@@ -64,7 +81,7 @@ export default function App() {
             onChange={handleSelectChange}
           >
             {itemsList.map((item) => (
-              <MenuItem value={item.key}>{item.label}</MenuItem>
+              <MenuItem key={item.key} value={item.key}>{item.label}</MenuItem>
             ))}
           </Select>
       )}
@@ -77,8 +94,9 @@ export default function App() {
             // uischema={schemaDef.uiSchema}
             renderers={materialRenderers}
             cells={materialCells}
-            data={data}
-            onChange={({ data }) => setData(data)}
+            data={formData}
+            middleware={middlewareDebug}
+            onChange={({ data }) => handleFromDataChange(data, schemaDef)}
           />
           <hr/>
           <div style={classes.dataContent}>
