@@ -1,5 +1,10 @@
 # HDS JSONFroms APP Viewer
 
+Viewer and tester for translating HDS model data to jsonform.io 
+
+
+
+Inspiration from: https://github.com/eclipsesource/jsonforms-react-seed
 
 
 ## Stack

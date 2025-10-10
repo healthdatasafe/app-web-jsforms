@@ -2,89 +2,89 @@ import { useEffect, useState, useMemo } from 'react';
 import { JsonForms } from '@jsonforms/react';
 import {
   materialCells,
-  materialRenderers,
+  materialRenderers
 } from '@jsonforms/material-renderers';
-import { getSchema, type ResultSchema } from './hdsLibService';
+import MenuItem from '@mui/material/MenuItem';
+import Select, { SelectChangeEvent } from '@mui/material/Select';
+import { getSchema, getItems, type ResultSchema } from './hdsLibService';
 
-function useDebouncedValue<T>(value: T, delayMs: number): T {
-  const [debounced, setDebounced] = useState<T>(value);
-  useEffect(() => {
-    const handle = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(handle);
-  }, [value, delayMs]);
-  return debounced;
-}
+// CSS Classes
+const classes = {
+  dataContent: {
+    display: 'flex',
+    justifyContent: 'center',
+    borderRadius: '0.25em',
+    backgroundColor: '#cecece',
+    marginBottom: '1rem'
+  }
+};
+
 
 export default function App() {
-   const [query, setQuery] = useState('');
+  const [itemKey, setItemKey] = useState('');
+  const [itemsList, setItemsList] = useState<Array<{key: string, label: string}>>([]);
 
   const [data, setData] = useState<object>({});
   const stringifiedData = useMemo(() => JSON.stringify(data, null, 2), [data]);
 
-
   const [schemaDef, setSchemaDef] = useState<ResultSchema | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<ResultSchema | null>(null);
 
-  const debouncedQuery = useDebouncedValue(query, 300);
+  const handleSelectChange = (event: SelectChangeEvent) => {
+    setItemKey(event.target.value as string);
+  };
 
   useEffect(() => {
-    let cancelled = false;
+    if (itemKey == null || itemKey.length == 0) return;
+    const data = getSchema(itemKey);
+    setSchemaDef(data);
+  }, [itemKey]);
+
+  useEffect(() => {
     async function run() {
-      setError(null);
-      setSelected(null);
-      if (!debouncedQuery.trim()) {
-        setSchemaDef(null);
-        return;
-      }
       setLoading(true);
-      try {
-        const data = await getSchema(debouncedQuery);
-        if (!cancelled) setSchemaDef(data);
-      } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Unknown error');
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+      const items = await getItems();
+      setItemsList(items);
+      setLoading(false);
     }
     run();
-    return () => {
-      cancelled = true;
-    };
-  }, [debouncedQuery]);
-
+  }, []);
 
   return (
     <div className="container">
       <h1>HDS - Form Tester</h1>
-      <input
-        className="searchInput"
-        type="text"
-        placeholder="Search..."
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        autoFocus
-      />
-      
-      <hr/>
-
       {loading && <div className="status">Loading...</div>}
-      {error && <div className="error">{error}</div>}
 
-      {!loading && !error && schemaDef && (
-        <JsonForms
-          schema={schemaDef.schema}
-          uischema={schemaDef.uiSchema}
-          renderers={materialRenderers}
-          cells={materialCells}
-          data={data}
-          onChange={({ data }) => setData(data)}
-        />
+      {!loading && (
+        <Select
+            labelId="select-item"
+            id="simple-select"
+            value={itemKey}
+            label="HDS item"
+            onChange={handleSelectChange}
+          >
+            {itemsList.map((item) => (
+              <MenuItem value={item.key}>{item.label}</MenuItem>
+            ))}
+          </Select>
       )}
+       <hr/>
 
-      {!loading && !error && !schemaDef && debouncedQuery.trim() && (
-        <div className="status">No results</div>
+      {!loading && schemaDef && (
+        <>
+          <JsonForms
+            schema={schemaDef.schema}
+            // uischema={schemaDef.uiSchema}
+            renderers={materialRenderers}
+            cells={materialCells}
+            data={data}
+            onChange={({ data }) => setData(data)}
+          />
+          <hr/>
+          <div style={classes.dataContent}>
+            <pre id="boundData">{stringifiedData}</pre>
+          </div>
+        </>
       )}
     </div>
   );

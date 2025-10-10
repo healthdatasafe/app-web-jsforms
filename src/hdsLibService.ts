@@ -1,3 +1,39 @@
+import { initHDSModel, type HDSModel } from '@hds/lib-js';
+import HDSItemDef from '@hds/lib-js/types/HDSModel/HDSItemDef';
+
+import { jsonFormForItemDef } from '../hds-lib-jsonforms/src/index.js';
+
+let model: HDSModel | null = null;
+
+async function ensureInit() {
+  if (model != null) return model;
+  model = await initHDSModel();
+}
+
+export async function getItems() {
+  await ensureInit();
+  if (model == null) return []; // not possible - but here to avoid ts error
+  const items = [];
+  for (const itemDef of model.itemsDefs.getAll()) {
+    items.push({
+      key: itemDef.key,
+      label: itemDef.label
+    });
+  }
+  return items;
+}
+
+export function getSchema(itemKey: string): ResultSchema {
+  if (model == null) throw new Error('Call getItems() first to initialize model');
+  const itemDef = model.itemsDefs.forKey(itemKey);
+  if (itemDef == null) throw new Error(`Cannot find item with key: "${itemKey}"`);
+  const schema = jsonFormForItemDef(itemDef);
+  console.log('#Schema', schema);
+  return {schema, uiSchema: {}, itemDef};
+}
+
+// type defs
+
 export enum LocalizableTextLanguages {
     English = 'en',
     French = 'fr',
@@ -19,99 +55,5 @@ export type ErrorResult = {
 export type ResultSchema = {
   schema: any,
   uiSchema: any,
-  itemKey: string
+  itemDef: HDSItemDef
 }
-
-export async function getSchema(itemKey: string): Promise<ResultSchema> {
-  return {schema, uiSchema, itemKey};
-}
-
-const schema = {
-  'type': 'object',
-  'properties': {
-    'name': {
-      'type': 'string',
-      'minLength': 1
-    },
-    'description': {
-      'title': 'Long Description',
-      'type': 'string'
-    },
-    'done': {
-      'type': 'boolean'
-    },
-    'due_date': {
-      'type': 'string',
-      'format': 'date'
-    },
-    'rating': {
-      'type': 'integer',
-      'maximum': 5
-    },
-    'recurrence': {
-      'type': 'string',
-      'enum': ['Never', 'Daily', 'Weekly', 'Monthly']
-    },
-    'recurrence_interval': {
-      'type': 'integer'
-    }
-  },
-  'required': ['name', 'due_date']
-};
-
-const uiSchema = {
-  'type': 'VerticalLayout',
-  'elements': [
-    {
-      'type': 'Control',
-      'label': 'Completed',
-      'scope': '#/properties/done'
-    },
-    {
-      'type': 'Control',
-      'scope': '#/properties/name'
-    },
-    {
-      'type': 'HorizontalLayout',
-      'elements': [
-        {
-          'type': 'Control',
-          'scope': '#/properties/due_date'
-        },
-        {
-          'type': 'Control',
-          'scope': '#/properties/rating'
-        }
-      ]
-    },
-    {
-      'type': 'HorizontalLayout',
-      'elements': [
-        {
-          'type': 'Control',
-          'scope': '#/properties/recurrence'
-        },
-        {
-          'type': 'Control',
-          'scope': '#/properties/recurrence_interval',
-          'rule': {
-            'effect': 'HIDE',
-            'condition': {
-              'type': 'LEAF',
-              'scope': '#/properties/recurrence',
-              'expectedValue': 'Never'
-            }
-          }
-        }
-      ]
-    },
-    {
-      'type': 'Control',
-      'scope': '#/properties/description',
-      'options': {
-        'multi': true
-      }
-    }
-  ]
-};
-
