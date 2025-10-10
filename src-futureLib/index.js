@@ -82,8 +82,9 @@ function _jsonFormForItemDef(itemDef) {
     if (itemDef.data?.variations?.eventType) {
       const eventTypesV = itemDef.data.variations.eventType;
       schema.properties.type = {
+        title: l(eventTypesV.label),
         type: 'string',
-        oneOf: Object.entries(eventTypesV).map(([eventType, v]) => ({ const: eventType, title: l(v.label)}))
+        oneOf: eventTypesV.options.map((o) => ({ const: o.value, title: l(o.label)}))
       };
     }
     console.log({schema});
