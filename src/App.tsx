@@ -62,7 +62,7 @@ export default function App() {
   }, []);
 
   // https://jsonforms.discourse.group/t/how-to-call-async-method-inside-the-middleware-and-update-the-status/2482
-  function middlewareDebug(state, action, defaultReducer) {
+  function middlewareDebug(state: any, action: any, defaultReducer: any) {
     console.log('MMM', {state, action});
     return defaultReducer(state, action);
   }

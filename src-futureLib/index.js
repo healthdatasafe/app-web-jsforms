@@ -1,8 +1,8 @@
 import { l } from '@hds/lib-js';
+import { schemaFor } from './schemas';
 
 
 export function jsonFormForItemDef(itemDef) {
-  console.log({itemDef, data: itemDef.data});
   const jsonFrom = _jsonFormForItemDef(itemDef);
 
   function eventDataForFormData(formData) {
@@ -20,119 +20,66 @@ export function jsonFormForItemDef(itemDef) {
 
 function _jsonFormForItemDef(itemDef) {
   const type = itemDef.data.type;
+  const content = schemaFor(itemDef.data);
 
-  if (type === 'checkbox') {
-    if (itemDef.data.eventType === 'activity/plain') {
-      return {
-        schema: {
-          title: itemDef.label,
-          description: itemDef.description,
-          type: 'boolean'
-        },
-        processData: (data) => {
-          console.log('>>>', data);
-          if (data === true) return {};
-          return { createEvent: false };
-        }
-      };
-    }
-    // default
-    return {
-        schema: content({
-          title: itemDef.label,
-          description: itemDef.description,
-          type: 'boolean'
-        })
-      };
-  }
+  // special cases ----
 
-  if (type === 'date') {
+  if (type === 'checkbox' && itemDef.data.eventType === 'activity/plain') {
     return {
-      schema: content({
-        title: itemDef.label,
-        description: itemDef.description,
-        type: 'string',
-        format: 'date',
-        dateSaveFormat: 'YYYY-MM-DD'
-      })
+      schema: content, // no content
+      processData: (data) => {
+        if (data === true) return {};
+        return { createEvent: false };
+      }
     };
-  };
+  }
 
-  if (type === 'text') {
+  if (type === 'select' && itemDef.data.eventType === 'ratio/generic') {
+    const relativeTo = Math.max(...Object.keys(itemDef.data.options));
     return {
-      schema: content({
-          title: itemDef.label,
-          description: itemDef.description,
-          type: 'string',
-          'minLength': 1
-        })
-      };
-  }
-
-
-  if (type === 'number') {
-    const schema = content({
-          title: itemDef.label,
-          description: itemDef.description,
-          type: 'number'
-        });
-
-    // handle variations
-    console.log(itemDef.data);
-    if (itemDef.data?.variations?.eventType) {
-      const eventTypesV = itemDef.data.variations.eventType;
-      schema.properties.type = {
-        title: l(eventTypesV.label),
-        type: 'string',
-        oneOf: eventTypesV.options.map((o) => ({ const: o.value, title: l(o.label)}))
-      };
-    }
-    console.log({schema});
-    return { schema };
-  }
-
-  if (type === 'select') {
-    if (itemDef.data.eventType === 'ratio/generic') {
-      const options = itemDef.data.options.map((o) => ({ const: o.value, title: l(o.label)}));
-      const relativeTo = Math.max(...Object.keys(itemDef.data.options));
-      return {
-        schema: content({
+      schema: {
+        title: '',
+        type: 'object',
+        properties: {
+          content: {
+            title: '',
             type: 'object',
             properties: {
-              value: {
-                title: itemDef.label,
-                description: itemDef.description,
-                type: 'number',
-                oneOf: options
-              }
+               value: content
             },
-            require: ['value']
-        }),
-        processData: (data) => {
-          if (data.content.value == null) return { createEvent: false };
-          data.content.relativeTo = relativeTo;
-          return {};
+            required: ['value']
+          }
         }
-      };
-    }
-    return {
-      schema: content({
-        title: itemDef.label,
-        description: itemDef.description,
-        type: 'string',
-        oneOf: itemDef.data.options.map((o) => ({ const: o.value, title: l(o.label)}))
-      })};
+      },
+      processData: (data) => {
+        if (data.content == null) return { createEvent: false };
+        data.content.relativeTo = relativeTo;
+        return {};
+      }
+    };
   }
 
-  return { };
-}
 
-function content(content) {
-  return {
-    type: 'object',
-    properties: {
-      content
-    },
-    required: ['content']
+  // ---------- standard case
+
+  const result = {
+    schema: {
+      title: '',
+      type: 'object',
+      properties: {
+        content
+      },
+      required: ['content']
+    }
   };
+
+  if (itemDef.data?.variations?.eventType) {
+    const eventTypesV = itemDef.data.variations.eventType;
+    result.schema.properties.type = {
+      title: l(eventTypesV.label),
+      type: 'string',
+      oneOf: eventTypesV.options.map((o) => ({ const: o.value, title: l(o.label)}))
+    };
+  }
+  return result;
 }

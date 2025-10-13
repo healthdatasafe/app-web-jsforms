@@ -1,7 +1,7 @@
 import { initHDSModel, type HDSModel } from '@hds/lib-js';
 import HDSItemDef from '@hds/lib-js/types/HDSModel/HDSItemDef';
 
-import { jsonFormForItemDef } from '../src-futureLib/index.js';
+import { jsonFormForItemDef} from '../src-futureLib/index.js';
 
 let model: HDSModel | null = null;
 
