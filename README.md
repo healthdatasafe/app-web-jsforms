@@ -1,6 +1,6 @@
 # HDS JSONFroms APP Viewer
 
-Viewer and tester for translating HDS model data to jsonform.io 
+Viewer and tester for translating HDS model data to jsonforms.io 
 
 
 
