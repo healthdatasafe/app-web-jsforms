@@ -1,8 +1,9 @@
 import eslint from '@eslint/js';
 import globals from 'globals';
 import reactPlugin from 'eslint-plugin-react';
+import { fixupPluginRules } from '@eslint/compat';
 import tseslint from 'typescript-eslint';
-import importPlugin from 'eslint-plugin-import';
+import importPlugin from 'eslint-plugin-import-x';
 import nPlugin from 'eslint-plugin-n';
 import promisePlugin from 'eslint-plugin-promise';
 
@@ -32,8 +33,8 @@ export default [
       react: { version: 'detect' }
     },
     plugins: {
-      react: reactPlugin,
-      import: importPlugin,
+      react: fixupPluginRules(reactPlugin),
+      'import-x': importPlugin,
       n: nPlugin,
       promise: promisePlugin
     }
@@ -83,15 +84,15 @@ export default [
       'no-trailing-spaces': 'error',
 
       // Import plugin rules (disabled for TypeScript projects with path mapping)
-      'import/no-unresolved': 'off', // Disabled due to TypeScript path mapping
-      'import/named': 'off', // Disabled due to TypeScript path mapping
-      'import/default': 'off', // Disabled due to TypeScript path mapping
-      'import/namespace': 'off', // Disabled due to TypeScript path mapping
-      'import/export': 'error',
-      'import/no-named-as-default': 'error',
-      'import/no-named-as-default-member': 'off', // Disabled due to i18next compatibility issues
-      'import/no-duplicates': 'error',
-      'import/order': 'off', // Disabled due to TypeScript path mapping complexity
+      'import-x/no-unresolved': 'off', // Disabled due to TypeScript path mapping
+      'import-x/named': 'off', // Disabled due to TypeScript path mapping
+      'import-x/default': 'off', // Disabled due to TypeScript path mapping
+      'import-x/namespace': 'off', // Disabled due to TypeScript path mapping
+      'import-x/export': 'error',
+      'import-x/no-named-as-default': 'error',
+      'import-x/no-named-as-default-member': 'off', // Disabled due to i18next compatibility issues
+      'import-x/no-duplicates': 'error',
+      'import-x/order': 'off', // Disabled due to TypeScript path mapping complexity
 
       // Promise plugin rules
       'promise/param-names': 'error',
@@ -111,6 +112,7 @@ export default [
     files: ['**/*.ts', '**/*.tsx', '**/*.d.ts', '*.mts'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       // types are hoisted; avoid false positives in TS
       'no-use-before-define': 'off',
       '@typescript-eslint/no-use-before-define': 'off',
