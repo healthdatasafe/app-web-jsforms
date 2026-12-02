@@ -27,7 +27,7 @@ export default function App() {
   const [formData, setFormData] = useState<object>({});
   const [eventData, setEventData] = useState<object>({});
 
-  const stringifiedData = useMemo(() => JSON.stringify(eventData, null, 2), [formData]);
+  const stringifiedData = useMemo(() => JSON.stringify(eventData, null, 2), [eventData]);
 
   const [schemaDef, setSchemaDef] = useState<ResultSchema | null>(null);
   const [loading, setLoading] = useState(false);
