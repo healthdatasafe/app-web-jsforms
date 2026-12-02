@@ -1,6 +1,7 @@
-import { l } from '@hds/lib-js';
-import type { localizableText } from '@hds/lib-js/types/localizeText';
+import { l, type localizableText } from 'hds-lib';
 import { schemaFor, ItemData, JSONSchema } from './schemas';
+
+export { isSupportedItem } from './schemas';
 
 // --- Type definitions ---
 
@@ -29,7 +30,7 @@ interface ItemDefData {
 
 interface ItemDef {
   data: ItemDefData;
-  eventTemplate: () => Record<string, unknown>;
+  eventTemplate: (opts?: { eventType?: string }) => Record<string, unknown>;
 }
 
 interface ProcessDataResult {
@@ -57,7 +58,13 @@ export function jsonFormForItemDef(itemDef: ItemDef): JsonFormForItemDefResult {
       const status = jsonFrom.processData(copyFormData);
       if (status.createEvent === false) return null;
     }
-    const eventData = itemDef.eventTemplate();
+    // an item with variations.eventType needs the chosen variation (the stored unit): no event until one is picked
+    let eventType: string | undefined;
+    if (itemDef.data?.variations?.eventType) {
+      if (typeof copyFormData.type !== 'string') return null;
+      eventType = copyFormData.type;
+    }
+    const eventData = itemDef.eventTemplate({ eventType });
     Object.assign(eventData, copyFormData);
     return eventData;
   }
@@ -130,6 +137,7 @@ function _jsonFormForItemDef(itemDef: ItemDef): JsonFormResult {
         oneOf: eventTypesV.options.map((o) => ({ const: o.value, title: l(o.label) }))
       }
     };
+    (result.schema as Record<string, unknown>).required = ['content', 'type'];
   }
   return result;
 }
