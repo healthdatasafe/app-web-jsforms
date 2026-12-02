@@ -1,5 +1,4 @@
-import { l } from '@hds/lib-js';
-import type { localizableText } from '@hds/lib-js/types/localizeText';
+import { l, type localizableText } from 'hds-lib';
 
 // --- Type definitions ---
 
@@ -58,6 +57,13 @@ export interface JSONSchema {
 type SchemaAction = (schema: JSONSchema, v: ItemData) => void;
 
 const SCHEMAS_PER_TYPE: Record<string, SchemaAction> = { checkbox, date, text, number, select, composite };
+
+/** true when every type in the item (composite parts included) has a schema here */
+export function isSupportedItem(v: ItemData): boolean {
+  if (!Object.prototype.hasOwnProperty.call(SCHEMAS_PER_TYPE, v.type)) return false;
+  if (v.type === 'composite') return Object.values(v.composite).every(isSupportedItem);
+  return true;
+}
 
 export function schemaFor(v: ItemData): JSONSchema {
   const schema: JSONSchema = {

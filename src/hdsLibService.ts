@@ -1,7 +1,8 @@
-import { initHDSModel, type HDSModel } from '@hds/lib-js';
-import HDSItemDef from '@hds/lib-js/types/HDSModel/HDSItemDef';
+import { initHDSModel, type HDSModel } from 'hds-lib';
 
-import { jsonFormForItemDef} from '../src-futureLib/index.js';
+import { jsonFormForItemDef, isSupportedItem } from '../src-futureLib/index.js';
+
+type HDSItemDef = NonNullable<ReturnType<HDSModel['itemsDefs']['forKey']>>;
 
 let model: HDSModel | null = null;
 
@@ -14,7 +15,8 @@ export async function getItems() {
   await ensureInit();
   if (model == null) return []; // not possible - but here to avoid ts error
   const items = [];
-  for (const itemDef of model.itemsDefs.getAll()) {
+  for (const itemDef of model.itemsDefs.getAllActive()) {
+    if (!isSupportedItem(itemDef.data)) continue; // types this form builder has no schema for yet
     items.push({
       key: itemDef.key,
       label: itemDef.label

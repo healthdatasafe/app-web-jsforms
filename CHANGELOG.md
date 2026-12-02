@@ -4,11 +4,19 @@
 
 ### Changed
 
+- **hds-lib moved to the current release** (B-2026-11-30-21): `@hds/lib-js` 0.1.7 (pinned at `9b14b6b`, a commit
+  not on hds-lib-js `main`) replaced by `hds-lib` `github:healthdatasafe/hds-lib-js#2.103.1`, so `npm run build`
+  passes again. Imports now use the package's public exports (`l`, `localizableText`, `initHDSModel`, `HDSModel`)
+  instead of `@hds/lib-js/types/...` paths. Items with `variations.eventType` (e.g. `body-weight`) need the
+  variation chosen in the form before an event is shown (hds-lib 2.0.0 `eventTemplate()` no longer guesses the
+  unit). The item list shows active items whose types this form builder supports (deprecated items and types
+  such as `multi-select` or `datasource-search` are left out instead of failing on selection).
 - Lint toolchain: eslint 10 and its plugins (dev only). `eslint-plugin-import` (no eslint 10 release) replaced by
   `eslint-plugin-import-x` with the same rules; `eslint-plugin-react` wrapped with `@eslint/compat` and an npm
   override of its eslint peer; `argsIgnorePattern: '^_'` on `no-unused-vars`. No app code change.
 
 ### Added
 
+- CI: `.github/workflows/ci.yml` (npm ci, lint, build on pushes to `main` and on pull requests).
 - **Licence: BSD-3-Clause** (2026-11-20, plan 132): `LICENSE`, `package.json` `license` and `author`, README
   footer, set with `source-licenser` (`npm run license`).
