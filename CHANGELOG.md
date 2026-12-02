@@ -2,8 +2,20 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- GitHub Pages deploy: the build uses base `/app-web-jsforms/` (assets were requested from the domain root).
+  New `npm run deploy` (`scripts/deploy.sh`): gh-pages worktree at `dist/`, build, `.nojekyll`, commit and push,
+  skipped when unchanged; refuses to run off `main` or on a dirty tree. `scripts/setup.sh` no longer clones
+  `gh-pages` into `dist/`.
+- `@mui/material` (imported by the app) declared at 6.5.0, the version already installed through
+  `@jsonforms/material-renderers`.
+- Event-data preview recomputes on `eventData` (was keyed on `formData`); page title "HDS - Form Tester".
+
 ### Changed
 
+- Dev server on https://app-web-jsforms.backloop.dev:5173/ (`vite-plugin-backloop.dev` 2.3.0, `backloop.dev`
+  override 5.2.1). README commands and URL corrected.
 - **hds-lib moved to the current release** (B-2026-11-30-21): `@hds/lib-js` 0.1.7 (pinned at `9b14b6b`, a commit
   not on hds-lib-js `main`) replaced by `hds-lib` `github:healthdatasafe/hds-lib-js#2.103.1`, so `npm run build`
   passes again. Imports now use the package's public exports (`l`, `localizableText`, `initHDSModel`, `HDSModel`)

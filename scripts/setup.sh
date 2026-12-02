@@ -15,14 +15,6 @@ Installing Node modules from 'package.json' if necessary...
 "
 npm install
 
-if [ ! -d dist ]
-then
-  echo "
-Setting up 'dist' folder for publishing to GitHub pages...
-"
-  git clone -b gh-pages git@github.com:healthdatasafe/app-web-jsforms.git dist
-fi
-
 echo "
 
 
