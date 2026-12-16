@@ -14,6 +14,7 @@
 
 ### Changed
 
+- Dependabot highs (2026-12-16): ws 8.21.3 -> 8.23.3 (GHSA-37g9-w4hg-h9qr, via engine.io-client 6.6.9) and vite 5.4.21 -> 6.4.6 (dev, GHSA-587h-7wmj-h5pm); no source change.
 - Dev server on https://app-web-jsforms.backloop.dev:5173/ (`vite-plugin-backloop.dev` 2.3.0, `backloop.dev`
   override 5.2.1). README commands and URL corrected.
 - **hds-lib moved to the current release** (B-2026-11-30-21): `@hds/lib-js` 0.1.7 (pinned at `9b14b6b`, a commit
